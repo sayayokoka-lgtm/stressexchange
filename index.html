@@ -1,0 +1,2271 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>STRESS EXCHANGE - ストレス換金ATM</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+JP:wght@400;500;700;900&family=Plus+Jakarta+Sans:ital,wght@0,500;0,700;0,800;1,700;1,800;1,900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --sx-green: #3ea55a;
+      --sx-green-dark: #2e8446;
+      --sx-lime: #a5c44e;
+      --sx-lime-dark: #8ca93a;
+      --sx-mint-bg: #a8d5b3;
+      --sx-dot: rgba(62, 165, 90, 0.22);
+    }
+
+    body {
+      font-family: 'Yu Gothic', 'YuGothic', '游ゴシック体', 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+      background-color: #f3f7f4;
+      color: #111827;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .font-en {
+      font-family: 'Avenir Next', 'Avenir', 'Plus Jakarta Sans', 'Inter', sans-serif;
+    }
+
+    .font-mono-num {
+      font-family: 'Avenir Next', 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* スマホ縦長フレーム & ドット背景 */
+    .dot-bg {
+      background-color: #ffffff;
+      background-image: radial-gradient(var(--sx-dot) 1.8px, transparent 1.8px);
+      background-size: 22px 22px;
+    }
+
+    .mobile-shell {
+      width: 100%;
+      max-width: 430px;
+      min-height: 100vh;
+      margin: 0 auto;
+      background-color: #ffffff;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.12);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* モニターモード（PC/別ウィンドウ用）では全幅に広げる */
+    .mobile-shell.is-monitor-wide {
+      max-width: 100%;
+      box-shadow: none;
+    }
+
+    .sx-topbar {
+      background-color: var(--sx-green);
+      color: #000000;
+    }
+
+    .sx-logo-italic {
+      font-family: 'Avenir Next', 'Avenir', 'Plus Jakarta Sans', sans-serif;
+      font-weight: 900;
+      font-style: italic;
+      letter-spacing: 0.02em;
+      color: #000000;
+      line-height: 1.02;
+    }
+
+    .sx-underline-black {
+      border-bottom: 3.5px solid #000000;
+      padding-bottom: 4px;
+      display: inline-block;
+    }
+
+    /* 物理ボタン押し込み感 */
+    .sx-press {
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.12s ease;
+    }
+    .sx-press:active {
+      transform: translateY(2px);
+    }
+
+    /* 58mmサーマルレシート専用固定レイアウト */
+    .rcp-sheet,
+    .rcp-sheet * {
+      font-family: 'IBM Plex Sans JP', 'Noto Sans JP', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', 'MS Gothic', sans-serif !important;
+      color: #000000 !important;
+      box-sizing: border-box !important;
+      margin: 0;
+      padding: 0;
+    }
+
+    .rcp-sheet {
+      width: 51mm;
+      max-width: 51mm;
+      min-width: 51mm;
+      margin: 0 auto;
+      background: #ffffff;
+      line-height: 1.42;
+      text-align: left;
+    }
+
+    .rcp-mono {
+      font-family: 'Share Tech Mono', 'JetBrains Mono', 'MS Gothic', monospace !important;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.02em;
+    }
+
+    .rcp-logo-wrap {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin-bottom: 3.5mm;
+    }
+
+    .rcp-logo-fixed {
+      display: block;
+      width: 57.2mm;
+      height: auto;
+      max-width: 57.2mm;
+      margin: 0 auto;
+      object-fit: contain;
+      flex-shrink: 0;
+      image-rendering: -webkit-optimize-contrast;
+    }
+
+    .rcp-meta-block {
+      width: 100%;
+      text-align: left;
+      font-size: 8.5pt;
+      font-weight: 500;
+      line-height: 1.5;
+      margin-bottom: 3mm;
+    }
+
+    .rcp-title-box {
+      width: fit-content;
+      min-width: 28mm;
+      margin: 0 auto 3.5mm auto;
+      border: 1.2pt solid #000000;
+      text-align: center;
+      font-size: 13pt;
+      font-weight: 700;
+      letter-spacing: 0.35em;
+      padding: 1.5mm 4mm 1.5mm calc(4mm + 0.35em);
+      line-height: 1.25;
+    }
+
+    .rcp-input-center {
+      width: 100%;
+      text-align: center !important;
+      font-size: 8.5pt;
+      font-weight: 500;
+      line-height: 1.55;
+      margin-bottom: 3.5mm;
+      word-break: break-word;
+    }
+
+    .rcp-input-center-line {
+      width: 100%;
+      text-align: center !important;
+      min-height: 1.4em;
+    }
+
+    .rcp-dash-line {
+      width: 100%;
+      border-top: 0.8pt dashed #000000;
+      margin: 2.5mm 0;
+    }
+
+    .rcp-solid-line {
+      width: 100%;
+      border-top: 2.5pt double #000000;
+      margin: 2.5mm 0;
+    }
+
+    .rcp-entry {
+      width: 100%;
+      padding: 1.8mm 0;
+    }
+
+    .rcp-entry-top {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 2mm;
+    }
+
+    .rcp-entry-name {
+      flex: 1 1 auto;
+      min-width: 0;
+      font-size: 8.5pt;
+      font-weight: 600;
+      line-height: 1.38;
+      word-break: break-word;
+    }
+
+    .rcp-entry-price {
+      flex: 0 0 auto;
+      white-space: nowrap;
+      text-align: right;
+      font-size: 9.5pt;
+      font-weight: 700;
+    }
+
+    .rcp-entry-sub {
+      width: 100%;
+      margin-top: 0.6mm;
+      padding-left: 2.5mm;
+      font-size: 7.8pt;
+      font-weight: 400;
+      line-height: 1.4;
+      word-break: break-word;
+    }
+
+    .rcp-total-row {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding: 1.5mm 0;
+    }
+
+    .rcp-total-label {
+      font-size: 11pt;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .rcp-total-val {
+      font-size: 14.5pt;
+      font-weight: 700;
+      white-space: nowrap;
+      text-align: right;
+    }
+
+    .rcp-footer-block {
+      width: 100%;
+      text-align: left;
+      font-size: 8pt;
+      font-weight: 500;
+      line-height: 1.5;
+      margin-top: 2mm;
+    }
+
+    .rcp-footer-no {
+      margin-top: 2.5mm;
+      font-size: 9.5pt;
+      font-weight: 700;
+      text-align: left;
+    }
+
+    @keyframes rowSlideReveal {
+      0% { opacity: 0; transform: translateY(12px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    .animate-row-reveal {
+      animation: rowSlideReveal 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes boothPulseBorder {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.25); }
+      50% { box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+    }
+
+    .booth-just-completed {
+      animation: boothPulseBorder 1.4s ease-out 2;
+    }
+
+    @media print {
+      @page {
+        size: 58mm auto;
+        margin: 0mm;
+      }
+
+      html, body {
+        width: 58mm !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+        color: #000000 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      #app-shell,
+      #toast-box,
+      #rate-modal,
+      #receipt-preview-modal,
+      #handover-overlay,
+      #assess-loading-overlay,
+      #transition-notice {
+        display: none !important;
+      }
+
+      #print-only-receipt {
+        display: block !important;
+        width: 58mm !important;
+        max-width: 58mm !important;
+        padding: 3.5mm 3.5mm 14mm 3.5mm !important;
+        box-sizing: border-box !important;
+        background: #ffffff !important;
+        color: #000000 !important;
+      }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-emerald-500 selection:text-white">
+
+  <div id="app-shell" class="mobile-shell dot-bg">
+
+    <!-- =========================================================================
+         セクションA：正面入口・ご利用方法・お取引履歴
+    ========================================================================== -->
+    <div id="entrance-shell" class="flex-1 flex flex-col min-h-screen select-none">
+
+      <!-- 共通グリーンヘッダー -->
+      <header class="sx-topbar h-12 px-4 flex items-center justify-center shrink-0">
+        <h1 class="sx-logo-italic text-[19px] tracking-[0.04em]">
+          STRESS EXCHANGE
+        </h1>
+      </header>
+
+      <!-- 画面1：入口画面（WEBのレイアウト-01.png 準拠） -->
+      <main id="screen-entrance" class="flex-1 flex flex-col justify-center px-6 py-7">
+        <div class="bg-white/95 border border-neutral-400 px-6 py-8 flex flex-col items-center">
+
+          <!-- ロゴ（斜体・黒・Avenir Next） -->
+          <div class="w-full mb-5 px-1">
+            <div class="sx-logo-italic text-[38px] leading-[1.02] text-left">
+              STRESS<br>EXCHANGE
+            </div>
+          </div>
+
+          <div class="w-full border-t border-neutral-500 mb-6"></div>
+
+          <!-- ABOUT US 枠 -->
+          <div class="border border-neutral-600 px-9 py-2 mb-6">
+            <span class="font-en text-[15px] font-medium tracking-[0.08em] text-neutral-900">
+              ABOUT US
+            </span>
+          </div>
+
+          <!-- 説明文 -->
+          <p class="text-[12.5px] leading-[2.1] text-center text-neutral-800 font-medium mb-7">
+            社会問題にもなっている「ストレス」<br>
+            今となっては私たちが生きる上で<br>
+            切っては切れない存在となっています。<br>
+            日々の生活から何かを得るために、<br>
+            大小関係なくストレスを感じ生きています。<br>
+            本サービスはそんな「ストレス」を<br>
+            学問的裏付けを元に換金する新型サービスです。
+          </p>
+
+          <div class="w-full border-t border-neutral-500 mb-8"></div>
+
+          <!-- ボタン群 -->
+          <div class="w-full space-y-3.5">
+
+            <!-- 1段目：START / 査定・換金（緑・左寄せ＋白下線＋▶） -->
+            <button
+              type="button"
+              onclick="startTransaction()"
+              class="sx-press w-full rounded-[20px] px-5 py-4 flex items-center justify-between text-left cursor-pointer shadow-sm hover:brightness-95"
+              style="background-color: var(--sx-green);"
+            >
+              <div class="flex-1 pr-4">
+                <span class="font-en inline-block bg-white text-[11px] font-bold px-2.5 py-0.5 rounded-full mb-1.5" style="color: var(--sx-green);">
+                  START
+                </span>
+                <div class="text-white text-[22px] font-bold tracking-[0.06em] pb-1 border-b border-white">
+                  査定・換金
+                </div>
+              </div>
+              <span class="text-white text-[28px] leading-none shrink-0 ml-1">▶</span>
+            </button>
+
+            <!-- 2段目：※初めての方へ（ご利用方法）（黄緑・左寄せ＋白下線） -->
+            <button
+              type="button"
+              onclick="openSubScreen('screen-guide')"
+              class="sx-press w-full rounded-full px-6 py-2.5 text-left cursor-pointer shadow-xs hover:brightness-95"
+              style="background-color: var(--sx-lime);"
+            >
+              <span class="inline-block text-white text-[12px] font-bold tracking-[0.04em] pb-0.5 border-b border-white/95 pr-4">
+                ※初めての方へ（ご利用方法）
+              </span>
+            </button>
+
+            <!-- 3段目：お取引履歴（白背景・緑枠・左寄せ＋グレー下線） -->
+            <button
+              type="button"
+              onclick="openSubScreen('screen-history')"
+              class="sx-press w-full rounded-full px-6 py-3 text-left bg-white cursor-pointer hover:bg-emerald-50/40"
+              style="border: 1.5px solid var(--sx-green);"
+            >
+              <span class="inline-block text-neutral-600 text-[16px] font-medium tracking-[0.06em] pb-0.5 border-b border-neutral-500 pr-12">
+                お取引履歴
+              </span>
+            </button>
+
+          </div>
+        </div>
+      </main>
+
+      <!-- 画面2：ご利用方法（WEBのレイアウト-02.png 準拠） -->
+      <main id="screen-guide" class="hidden flex-1 flex flex-col justify-between px-6 py-7">
+        <div>
+          <div class="mb-6">
+            <h2 class="sx-underline-black text-[28px] font-black tracking-[0.04em] text-black pr-6">
+              ご利用方法
+            </h2>
+          </div>
+
+          <div class="space-y-4">
+            <!-- Step 1 -->
+            <div class="bg-white/95 rounded-[18px] px-5 py-4" style="border: 1.5px solid var(--sx-green);">
+              <span class="font-en inline-block text-white text-[12px] font-bold px-3.5 py-0.5 rounded-full mb-2" style="background-color: var(--sx-green);">
+                Step 1
+              </span>
+              <h3 class="text-[16px] font-bold text-black mb-1">査定・換金をタップ。</h3>
+              <p class="text-[11.5px] text-neutral-700 leading-relaxed">
+                査定・換金ボタンをタップして開始します。
+              </p>
+            </div>
+
+            <!-- Step 2 -->
+            <div class="bg-white/95 rounded-[18px] px-5 py-4" style="border: 1.5px solid var(--sx-green);">
+              <span class="font-en inline-block text-white text-[12px] font-bold px-3.5 py-0.5 rounded-full mb-2" style="background-color: var(--sx-green);">
+                Step 2
+              </span>
+              <h3 class="text-[16px] font-bold text-black mb-1">内容を記入する。</h3>
+              <p class="text-[11.5px] text-neutral-700 leading-relaxed">
+                日頃のストレスからずっと心に残っているストレスまで、幅広くご記入いただけます。
+              </p>
+            </div>
+
+            <!-- Step 3 -->
+            <div class="bg-white/95 rounded-[18px] px-5 py-4" style="border: 1.5px solid var(--sx-green);">
+              <span class="font-en inline-block text-white text-[12px] font-bold px-3.5 py-0.5 rounded-full mb-2" style="background-color: var(--sx-green);">
+                Step 3
+              </span>
+              <h3 class="text-[16px] font-bold text-black mb-1">ストレスの査定</h3>
+              <p class="text-[11.5px] text-neutral-700 leading-relaxed">
+                送信されたストレスは査定され、モニターにて金額は算出されます。<br>
+                内容、混雑によって時間を要する場合があります。
+              </p>
+            </div>
+
+            <!-- Step 4 -->
+            <div class="bg-white/95 rounded-[18px] px-5 py-4" style="border: 1.5px solid var(--sx-green);">
+              <span class="font-en inline-block text-white text-[12px] font-bold px-3.5 py-0.5 rounded-full mb-2" style="background-color: var(--sx-green);">
+                Step 4
+              </span>
+              <h3 class="text-[16px] font-bold text-black mb-1">換金完了・明細発行</h3>
+              <p class="text-[11.5px] text-neutral-700 leading-relaxed">
+                査定額が確定するとレシートが発行されます。<br>
+                またお取引履歴にも記録されます。
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 下部ボタン -->
+        <div class="mt-7 grid grid-cols-2 gap-3">
+          <button
+            type="button"
+            onclick="openSubScreen('screen-entrance')"
+            class="sx-press rounded-full py-3 px-3 bg-[#a0a5a2] hover:bg-[#8d928f] text-white text-[12px] font-bold flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <span class="text-[13px]">◀</span>
+            <span>トップ画面に戻る</span>
+          </button>
+          <button
+            type="button"
+            onclick="startTransaction()"
+            class="sx-press rounded-full py-3 px-3 text-white text-[12px] font-bold flex items-center justify-center gap-2 cursor-pointer hover:brightness-95"
+            style="background-color: var(--sx-green);"
+          >
+            <span>査定・換金を開始する</span>
+            <span class="text-[13px]">▶</span>
+          </button>
+        </div>
+      </main>
+
+      <!-- 画面3：お取引履歴（WEBのレイアウト-03.png 準拠） -->
+      <main id="screen-history" class="hidden flex-1 flex flex-col justify-between px-6 py-7">
+        <div class="flex flex-col flex-1">
+          <!-- 見出し＋累計件数バッジ -->
+          <div class="flex items-end justify-between gap-3 mb-6">
+            <h2 class="sx-underline-black text-[24px] font-black tracking-[0.04em] text-black pr-3">
+              お取引履歴
+            </h2>
+            <div class="rounded-xl px-5 py-2 text-center shrink-0" style="background-color: var(--sx-mint-bg);">
+              <div class="text-[10px] font-bold text-neutral-700">累計件数</div>
+              <div id="historyTotalCount" class="font-mono-num text-[19px] font-black text-black leading-tight">
+                00 件
+              </div>
+            </div>
+          </div>
+
+          <!-- 履歴テーブル -->
+          <div class="bg-white rounded-[18px] overflow-hidden flex-1 flex flex-col" style="border: 1.5px solid #8ab095;">
+            <div class="grid grid-cols-12 text-[12px] font-bold px-3 py-2.5 text-center" style="background-color: var(--sx-mint-bg); color: #2b7a42;">
+              <div class="col-span-3">受付日時</div>
+              <div class="col-span-6">ストレス内容</div>
+              <div class="col-span-3">査定額</div>
+            </div>
+            <div id="historyListContainer" class="divide-y divide-[#9dc2a7] overflow-y-auto flex-1 max-h-[430px]"></div>
+          </div>
+        </div>
+
+        <!-- 下部ボタン -->
+        <div class="mt-7 flex items-center justify-between">
+          <button
+            type="button"
+            onclick="openSubScreen('screen-entrance')"
+            class="sx-press rounded-full py-3 px-6 bg-[#a0a5a2] hover:bg-[#8d928f] text-white text-[12px] font-bold flex items-center gap-3 cursor-pointer"
+          >
+            <span class="text-[13px]">◀</span>
+            <span>トップ画面に戻る</span>
+          </button>
+          <!-- 管理者用（目立たない丸ボタン） -->
+          <button
+            type="button"
+            onclick="openHistoryAdminModal()"
+            aria-label="管理者メニュー"
+            class="w-4 h-4 rounded-full bg-neutral-300/60 hover:bg-neutral-400/80 transition-colors cursor-pointer shrink-0"
+          ></button>
+        </div>
+      </main>
+    </div>
+
+    <!-- =========================================================================
+         セクションB：査定画面・モニター画面（WEBのレイアウト-04.jpg 準拠）
+    ========================================================================== -->
+    <div id="terminal-shell" class="hidden flex-1 flex flex-col min-h-screen">
+
+      <!-- ヘッダー（査定画面用） -->
+      <header id="top-nav-header" class="sx-topbar sticky top-0 z-30 h-12 px-3 flex items-center justify-between gap-2 shrink-0">
+        <button
+          type="button"
+          onclick="returnToEntranceScreen()"
+          class="sx-press bg-white rounded-full px-2.5 py-1 flex items-center gap-1 text-[10px] font-bold cursor-pointer shrink-0"
+          style="color: var(--sx-green);"
+        >
+          <span>◀</span>
+          <span>トップ画面に戻る</span>
+        </button>
+
+        <h1 class="sx-logo-italic text-[15px] tracking-[0.02em] truncate">
+          STRESS EXCHANGE
+        </h1>
+
+        <button
+          type="button"
+          onclick="toggleRateModal(true)"
+          class="sx-press rounded-full px-2.5 py-1 text-[10px] font-bold text-white cursor-pointer shrink-0 border border-white/60"
+          style="background-color: var(--sx-green-dark);"
+        >
+          査定レート表
+        </button>
+      </header>
+
+      <!-- 画面内メイン -->
+      <main id="main-container" class="flex-1 w-full px-4 py-5 space-y-4 flex flex-col">
+
+        <!-- 隠しステータス参照用（JSエラー防止） -->
+        <span id="firebase-status-dot" class="hidden"></span>
+        <span id="firebase-status-text" class="hidden"></span>
+
+        <!-- ==================== 査定画面（操作画面） ==================== -->
+        <section id="operator-view" class="space-y-4">
+
+          <!-- カード1：入力フォーム -->
+          <div class="bg-white/95 rounded-[18px] p-4 shadow-xs" style="border: 1.5px solid #96b99f;">
+            <h2 class="text-[16px] font-black text-black mb-1.5">
+              あなたのストレスを査定・換金
+            </h2>
+            <p class="text-[10.5px] text-neutral-600 leading-[1.65] mb-3">
+              日頃のストレスから今日起きたこと、心のモヤモヤ、ずっと残っているストレスなど、どんなものでも査定いたします。登録された査定表を元に換金されます。該当しない言葉、判断しづらい言葉については¥0になります。
+            </p>
+
+            <textarea
+              id="stress-input"
+              rows="5"
+              oninput="updateCharCount()"
+              placeholder="例：寒いのに満員電車は暑くて人も多くてぐったり、寝不足のままで朝から起きて外でてしんどい。"
+              class="w-full rounded-[14px] bg-[#e9ecea] border border-neutral-300 focus:bg-white focus:border-[#3ea55a] focus:ring-2 focus:ring-[#3ea55a]/25 text-neutral-900 placeholder-neutral-500 text-[12px] leading-relaxed p-3 outline-none transition-all resize-none"
+            ></textarea>
+
+            <!-- サンプル例ボタン -->
+            <div class="mt-2.5 flex flex-wrap items-center gap-1.5">
+              <span class="text-[10.5px] font-bold text-neutral-500 mr-0.5">サンプル例:</span>
+              <button
+                type="button"
+                onclick="insertSample('寒いのに満員電車は暑くて人も多くてぐったり、寝不足のままで朝から起きて外でてしんどい。')"
+                class="sx-press px-2.5 py-1 rounded-md text-[10px] font-bold text-white cursor-pointer"
+                style="background-color: var(--sx-green);"
+              >
+                ① 複合例
+              </button>
+              <button
+                type="button"
+                onclick="insertSample('乾燥して喉が乾くし、SNSの連絡や返信が溜まってしんどい。')"
+                class="sx-press px-2.5 py-1 rounded-md text-[10px] font-bold text-white cursor-pointer"
+                style="background-color: var(--sx-green);"
+              >
+                ② 乾燥・SNS
+              </button>
+              <button
+                type="button"
+                onclick="insertSample('今日は散歩して美味しいお茶を飲んだ。')"
+                class="sx-press px-2.5 py-1 rounded-md text-[10px] font-bold text-neutral-600 bg-neutral-200 cursor-pointer"
+              >
+                ③ ¥0例
+              </button>
+            </div>
+
+            <!-- 文字数・クリア・査定する -->
+            <div class="mt-3.5 flex items-center justify-between gap-2">
+              <div class="text-[11px] font-bold text-neutral-700 font-mono-num">
+                文字数：<span id="char-count-num">00</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <button
+                  type="button"
+                  onclick="clearInputAndStandby()"
+                  class="sx-press px-4 py-1.5 rounded-full text-[11px] font-bold text-neutral-600 bg-[#e2e5e3] hover:bg-neutral-300 cursor-pointer"
+                >
+                  クリア
+                </button>
+                <button
+                  type="button"
+                  onclick="submitStressAssessment()"
+                  class="sx-press px-5 py-1.5 rounded-full text-[11px] font-bold text-white cursor-pointer shadow-xs hover:brightness-95"
+                  style="background-color: var(--sx-green);"
+                >
+                  査定する
+                </button>
+              </div>
+            </div>
+
+            <p class="mt-2.5 text-right text-[10px] font-bold text-neutral-700">
+              印字される明細表をお忘れなくお取りください。
+            </p>
+          </div>
+
+          <!-- カード2：構成比率（円グラフ）＋4ストレッサー金額＋合計 -->
+          <div class="bg-white/95 rounded-[18px] p-4 shadow-xs" style="border: 1.5px solid #96b99f;">
+            <div class="grid grid-cols-12 gap-3 items-center">
+
+              <!-- 左：ドーナツ円グラフ -->
+              <div class="col-span-5 flex items-center justify-center">
+                <div class="relative w-[124px] h-[124px]">
+                  <svg viewBox="0 0 120 120" class="w-full h-full -rotate-90">
+                    <circle cx="60" cy="60" r="46" fill="none" stroke="#d5dad6" stroke-width="18"></circle>
+                    <circle id="pie-seg-p" cx="60" cy="60" r="46" fill="none" stroke="#85d29c" stroke-width="18" stroke-dasharray="0 289.03" stroke-dashoffset="0" class="transition-all duration-500"></circle>
+                    <circle id="pie-seg-c" cx="60" cy="60" r="46" fill="none" stroke="#81c8be" stroke-width="18" stroke-dasharray="0 289.03" stroke-dashoffset="0" class="transition-all duration-500"></circle>
+                    <circle id="pie-seg-b" cx="60" cy="60" r="46" fill="none" stroke="#76b8c4" stroke-width="18" stroke-dasharray="0 289.03" stroke-dashoffset="0" class="transition-all duration-500"></circle>
+                    <circle id="pie-seg-s" cx="60" cy="60" r="46" fill="none" stroke="#c3e0a4" stroke-width="18" stroke-dasharray="0 289.03" stroke-dashoffset="0" class="transition-all duration-500"></circle>
+                  </svg>
+                  <div class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
+                    <span class="text-[10px] font-bold text-neutral-700 leading-tight">構成比率</span>
+                    <span id="pie-center-label" class="font-mono-num text-[14px] font-black text-black leading-tight mt-0.5">00%</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 右：4ストレッサー枠＋合計 -->
+              <div class="col-span-7 space-y-2">
+                <div class="grid grid-cols-2 gap-1.5">
+                  <div class="rounded-md px-1.5 py-2 text-center" style="background-color: #85d29c;">
+                    <div class="text-[8.5px] font-bold text-neutral-800 leading-tight">物理的ストレッサー</div>
+                    <div class="font-mono-num text-[11.5px] font-black text-black mt-0.5">
+                      ¥<span id="cat-amount-p">0</span>
+                    </div>
+                  </div>
+                  <div class="rounded-md px-1.5 py-2 text-center" style="background-color: #81c8be;">
+                    <div class="text-[8.5px] font-bold text-neutral-800 leading-tight">化学的ストレッサー</div>
+                    <div class="font-mono-num text-[11.5px] font-black text-black mt-0.5">
+                      ¥<span id="cat-amount-c">0</span>
+                    </div>
+                  </div>
+                  <div class="rounded-md px-1.5 py-2 text-center" style="background-color: #76b8c4;">
+                    <div class="text-[8.5px] font-bold text-neutral-800 leading-tight">生物的ストレッサー</div>
+                    <div class="font-mono-num text-[11.5px] font-black text-black mt-0.5">
+                      ¥<span id="cat-amount-b">0</span>
+                    </div>
+                  </div>
+                  <div class="rounded-md px-1.5 py-2 text-center" style="background-color: #c3e0a4;">
+                    <div class="text-[8px] font-bold text-neutral-800 leading-tight">心理・社会的ストレッサー</div>
+                    <div class="font-mono-num text-[11.5px] font-black text-black mt-0.5">
+                      ¥<span id="cat-amount-s">0</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 合計 -->
+                <div class="flex items-baseline justify-end gap-2 pt-1">
+                  <span class="text-[11px] font-bold text-neutral-800">ストレス換金合計</span>
+                  <div id="operator-total-display" class="font-mono-num text-[21px] font-black tracking-tight transition-transform duration-200" style="color: var(--sx-green);">
+                    ¥<span id="operator-total-amount">0</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- カード3：4つのストレッサー解説＋中央ハート図（WEBのレイアウト-04.jpg 準拠） -->
+          <div class="bg-white/95 rounded-[18px] p-4 shadow-xs" style="border: 1.5px solid #96b99f;">
+            <div class="flex items-stretch gap-2 mb-4">
+              <div class="w-1.5 bg-neutral-600 rounded-full shrink-0"></div>
+              <p class="text-[10.5px] font-bold text-neutral-800 leading-[1.6]">
+                私たちの感じているストレスは主に4つのストレッサー（外部からの刺激）からくる体に生じる緊張や反応のことを指します。
+              </p>
+            </div>
+
+            <!-- 解説＋ハート配置 -->
+            <div class="grid grid-cols-12 gap-2 items-center">
+              <!-- 左上：物理的 -->
+              <div class="col-span-6 space-y-2">
+                <div>
+                  <div class="text-[9.5px] font-bold text-right mb-0.5" style="color: #2f8e4d;">物理的ストレッサー</div>
+                  <div class="rounded-md p-2 text-[8.5px] leading-[1.45] text-neutral-700" style="background-color: #d6eedc;">
+                    温度・音・光など、五感で直接感じる環境からの刺激です。（例：夏の暑さや冬の寒さ、工事の騒音、まぶしい照明、満員電車の混雑）
+                  </div>
+                </div>
+                <div>
+                  <div class="text-[9.5px] font-bold text-right mb-0.5" style="color: #2e7c86;">生物的ストレッサー</div>
+                  <div class="rounded-md p-2 text-[8.5px] leading-[1.45] text-neutral-700" style="background-color: #d3e7eb;">
+                    体そのものの不調や、外部からの病原体・アレルゲンによる負担です。（例：睡眠不足、疲労、空腹、病気やケガ、ウイルス、花粉やカビ）
+                  </div>
+                </div>
+              </div>
+
+              <!-- 右：化学的・心理的 -->
+              <div class="col-span-6 space-y-2">
+                <div>
+                  <div class="text-[9.5px] font-bold text-left mb-0.5" style="color: #2c8a7d;">化学的ストレッサー</div>
+                  <div class="rounded-md p-2 text-[8.5px] leading-[1.45] text-neutral-700" style="background-color: #d3ece9;">
+                    体に取り込んだり触れたりする化学物質による刺激です。（例：タバコの煙、排気ガス、お酒や薬、強い香水や洗剤のにおい）
+                  </div>
+                </div>
+                <div>
+                  <div class="text-[9.5px] font-bold text-left mb-0.5" style="color: #6b8e3d;">心理・社会的ストレッサー</div>
+                  <div class="rounded-md p-2 text-[8.5px] leading-[1.45] text-neutral-700" style="background-color: #e8f3dc;">
+                    人間関係や仕事、生活上の変化から生じる心の負担です。（例：職場の対人関係、ノルマや責任の重さ、引越し、将来への不安）
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 中央のハートアイコン（4つのストレッサーカラーで分割） -->
+            <div class="flex justify-center mt-3">
+              <svg viewBox="0 0 120 108" class="w-[74px] h-[66px] drop-shadow-xs" aria-label="4つのストレッサーのハート">
+                <defs>
+                  <clipPath id="sx-heart-clip">
+                    <path d="M60 100 C60 100 10 68 10 34 C10 15 24 4 40 4 C49 4 56 9 60 17 C64 9 71 4 80 4 C96 4 110 15 110 34 C110 68 60 100 60 100 Z"/>
+                  </clipPath>
+                </defs>
+                <g clip-path="url(#sx-heart-clip)">
+                  <rect x="0" y="0" width="60" height="52" fill="#3ea55a"/>
+                  <rect x="60" y="0" width="60" height="52" fill="#68bfb2"/>
+                  <rect x="0" y="52" width="60" height="56" fill="#5da9b5"/>
+                  <rect x="60" y="52" width="60" height="56" fill="#9bc75a"/>
+                </g>
+              </svg>
+            </div>
+          </div>
+
+          <!-- 管理者向け目立たないリンク（レシート確認・モニター別窓） -->
+          <div class="flex items-center justify-center gap-4 pt-1 pb-2 text-[10px] text-neutral-400">
+            <button type="button" onclick="toggleReceiptPreviewModal(true)" class="hover:text-neutral-700 underline cursor-pointer">
+              レシート確認
+            </button>
+            <button type="button" onclick="openMonitorWindow()" class="hover:text-neutral-700 underline cursor-pointer">
+              モニター別窓を開く ↗
+            </button>
+          </div>
+
+        </section>
+
+        <!-- ==================== モニター画面（最大6人・上から順番に表示・2分で自動消去） ==================== -->
+        <section id="monitor-view" class="hidden flex-1 w-full max-w-[920px] mx-auto px-4 sm:px-6 py-6 flex flex-col">
+          <!-- 査定カードリスト（上から順番に最大6件） -->
+          <div id="monitor-cards-list" class="space-y-4"></div>
+
+          <!-- 何も書かれていない時の待機表示（WEBのレイアウト.png 準拠） -->
+          <div id="monitor-empty-state" class="flex-1 flex flex-col items-center justify-center text-center py-20 px-4">
+            <h2 class="text-[22px] sm:text-[26px] font-black tracking-[0.06em] text-black mb-4">
+              新規査定を募集しています…
+            </h2>
+            <p class="text-[12.5px] sm:text-[13.5px] text-neutral-500 leading-[2.0] font-medium">
+              手元の操作画面から文章を入力し<br>
+              「査定する」を押してください。
+            </p>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- 接続中のロード画面モーダル（5秒） -->
+  <div id="transition-notice" class="fixed inset-0 bg-slate-900/45 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
+    <div class="bg-white border-2 border-[#3ea55a] rounded-2xl max-w-xs w-full p-7 text-center shadow-2xl">
+      <div class="w-12 h-12 border-4 border-emerald-100 border-t-[#3ea55a] rounded-full animate-spin mx-auto mb-4"></div>
+      <div class="font-en text-xs font-bold tracking-widest mb-1" style="color: var(--sx-green);">CONNECTING...</div>
+      <h3 class="text-base font-bold text-slate-900 mb-3">受付画面へ移動しています...</h3>
+      <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden border border-slate-200">
+        <div id="transition-loading-bar" class="h-full transition-all duration-100" style="width: 0%; background-color: var(--sx-green);"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 査定中7秒間ロードオーバーレイ -->
+  <div id="assess-loading-overlay" class="fixed inset-0 z-50 hidden bg-slate-900/55 backdrop-blur-xs items-center justify-center p-4">
+    <div class="bg-white border-2 border-[#3ea55a] rounded-2xl max-w-xs w-full p-7 text-center shadow-2xl">
+      <div class="w-14 h-14 border-4 border-emerald-100 border-t-[#3ea55a] rounded-full animate-spin mx-auto mb-4"></div>
+      <div class="font-en text-xs font-bold tracking-widest mb-1" style="color: var(--sx-green);">ASSESSING STRESS...</div>
+      <h3 id="assess-loading-title" class="text-lg font-black text-slate-900 mb-2">ストレスを査定しています...</h3>
+      <p id="assess-loading-step" class="text-xs text-slate-500 mb-4">
+        ストレッサー要因と負荷レベルを解析中
+      </p>
+      <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden border border-slate-200">
+        <div id="assess-loading-bar" class="h-full transition-all duration-100" style="width: 0%; background-color: var(--sx-green);"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 査定完了後の手動戻りオーバーレイ -->
+  <div id="handover-overlay" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs items-center justify-center p-4">
+    <div class="bg-white border-2 border-[#3ea55a] rounded-2xl max-w-xs w-full p-7 text-center shadow-2xl">
+      <div class="w-14 h-14 rounded-full bg-emerald-100 flex items-center justify-center mx-auto mb-3 text-3xl font-black" style="color: var(--sx-green);">
+        ✓
+      </div>
+      <div class="font-en text-xs font-bold tracking-wider mb-1" style="color: var(--sx-green);">ASSESSMENT COMPLETE</div>
+      <h3 class="text-xl font-black text-slate-900 mb-2">換金が完了しました</h3>
+      <div id="handover-amount" class="font-mono-num text-4xl font-extrabold my-3" style="color: var(--sx-green);">
+        ¥0
+      </div>
+      <p class="text-xs text-slate-600 mb-5 leading-relaxed">
+        明細票をお受け取りください。<br>
+        確認後、下のボタンから操作をお選びください。
+      </p>
+      <div class="flex flex-col items-center justify-center gap-2.5">
+        <button
+          type="button"
+          onclick="continueWritingStress()"
+          class="sx-press w-full px-5 py-3 rounded-xl text-sm font-bold text-white shadow-sm cursor-pointer"
+          style="background-color: var(--sx-green);"
+        >
+          ＋ そのまま続けて記入する
+        </button>
+        <button
+          type="button"
+          onclick="returnToEntranceScreen()"
+          class="sx-press w-full px-5 py-2.5 rounded-xl text-sm font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-300 cursor-pointer"
+        >
+          ◀ 最初の画面（入口）へ戻る
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="print-only-receipt" class="hidden"></div>
+
+  <!-- レシート確認モーダル -->
+  <div id="receipt-preview-modal" class="fixed inset-0 z-50 hidden bg-slate-900/45 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white border border-slate-200 rounded-2xl max-w-md w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-5 py-3.5 bg-emerald-50 border-b border-emerald-100 flex items-center justify-between gap-3">
+        <div>
+          <h3 class="text-sm font-bold text-slate-900">58mmレシート印字プレビュー</h3>
+          <p class="text-[11px] text-emerald-700 font-medium">領収書（レシート）のみが58mmロール紙に印字されます</p>
+        </div>
+        <button
+          type="button"
+          onclick="toggleReceiptPreviewModal(false)"
+          class="px-3 py-1 rounded-lg text-xs font-semibold text-white bg-[#3ea55a] cursor-pointer"
+        >
+          閉じる
+        </button>
+      </div>
+      <div class="p-6 bg-slate-100 overflow-y-auto flex justify-center">
+        <div id="receipt-preview-paper" class="bg-white border border-slate-300 shadow-md p-4" style="width: 58mm;"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-box" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-300">
+    <div id="toast-text" class="px-4 py-2 rounded-full bg-slate-900 text-white shadow-lg text-xs font-semibold whitespace-nowrap"></div>
+  </div>
+
+  <!-- 査定レート表モーダル（管理者パスコード保護付き） -->
+  <div id="rate-modal" class="fixed inset-0 z-50 hidden bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white border border-slate-200 rounded-2xl max-w-lg w-full max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-4 py-3.5 bg-emerald-50 border-b border-emerald-100 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <div class="flex items-center gap-2">
+            <h3 class="text-sm font-bold text-slate-900">査定レート表（全<span id="rate-total-count">27</span>項目）</h3>
+            <span id="admin-status-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-600">
+              閲覧専用
+            </span>
+          </div>
+          <p class="text-[10.5px] text-emerald-700 font-semibold mt-0.5">
+            SRRS ＆ Daily Hassles 準拠
+          </p>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button
+            type="button"
+            id="btn-admin-toggle"
+            onclick="toggleAdminAuthBox()"
+            class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-700 bg-white hover:bg-slate-100 border border-slate-300 cursor-pointer"
+          >
+            🔒 管理者編集
+          </button>
+          <button
+            type="button"
+            onclick="toggleRateModal(false)"
+            class="px-3 py-1 rounded-lg text-[11px] font-semibold text-white bg-[#3ea55a] cursor-pointer"
+          >
+            閉じる
+          </button>
+        </div>
+      </div>
+
+      <div id="admin-auth-box" class="hidden px-4 py-3 bg-amber-50 border-b border-amber-200 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-bold text-amber-900">パスコード:</span>
+          <input
+            type="password"
+            id="admin-passcode-input"
+            placeholder="入力"
+            onkeydown="if(event.key==='Enter') verifyAdminPasscode()"
+            class="w-28 rounded-lg bg-white border border-amber-300 px-2.5 py-1 text-xs font-mono-num text-slate-900 outline-none focus:border-emerald-500"
+          />
+          <button
+            type="button"
+            onclick="verifyAdminPasscode()"
+            class="px-3 py-1 rounded-lg text-xs font-bold text-white bg-amber-600 cursor-pointer"
+          >
+            解除
+          </button>
+        </div>
+      </div>
+
+      <div id="admin-add-form" class="hidden px-4 py-3 bg-emerald-50/70 border-b border-emerald-200 space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-extrabold text-emerald-900">＋ 新しい項目を追加</span>
+          <button
+            type="button"
+            onclick="resetStressorsToDefault()"
+            class="text-[11px] font-semibold text-rose-600 hover:underline cursor-pointer"
+          >
+            初期レートに戻す
+          </button>
+        </div>
+        <div class="grid grid-cols-1 gap-2">
+          <input
+            type="text"
+            id="new-stressor-name"
+            placeholder="項目名（例：卒制の講評プレッシャー）"
+            class="rounded-lg bg-white border border-slate-300 px-2.5 py-1.5 text-xs text-slate-900 outline-none"
+          />
+          <input
+            type="text"
+            id="new-stressor-keywords"
+            placeholder="判定キーワード（カンマ区切り）"
+            class="rounded-lg bg-white border border-slate-300 px-2.5 py-1.5 text-xs text-slate-900 outline-none"
+          />
+          <div class="flex items-center gap-2">
+            <input
+              type="number"
+              id="new-stressor-price"
+              min="0"
+              step="50"
+              placeholder="金額(¥)"
+              class="flex-1 rounded-lg bg-white border border-slate-300 px-2.5 py-1.5 text-xs font-mono-num text-right text-slate-900 outline-none"
+            />
+            <button
+              type="button"
+              onclick="addNewStressorItem()"
+              class="px-4 py-1.5 rounded-lg text-xs font-bold text-white bg-[#3ea55a] cursor-pointer"
+            >
+              追加
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="rate-category-tabs" class="px-4 py-2 bg-slate-50 border-b border-slate-200 flex gap-1.5 overflow-x-auto"></div>
+      <div id="rate-items-container" class="p-4 overflow-y-auto space-y-2 flex-1 bg-white"></div>
+    </div>
+  </div>
+
+
+  <!-- お取引履歴リセット用 管理者モーダル -->
+  <div id="history-admin-modal" class="fixed inset-0 z-50 hidden bg-slate-900/45 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white border border-slate-200 rounded-2xl max-w-xs w-full p-5 shadow-2xl space-y-3.5">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-bold text-slate-900">管理者メニュー</h3>
+        <button
+          type="button"
+          onclick="closeHistoryAdminModal()"
+          class="text-xs font-bold text-slate-400 hover:text-slate-700 cursor-pointer"
+        >
+          ✕
+        </button>
+      </div>
+      <div class="space-y-2">
+        <label class="block text-[11px] font-bold text-slate-600">パスコード</label>
+        <input
+          type="password"
+          id="history-admin-pass-input"
+          placeholder="入力"
+          onkeydown="if(event.key==='Enter') confirmResetHistoryByAdmin()"
+          class="w-full rounded-lg bg-slate-50 border border-slate-300 px-3 py-2 text-sm font-mono-num text-slate-900 outline-none focus:border-[#3ea55a]"
+        />
+      </div>
+      <div class="flex items-center gap-2 pt-1">
+        <button
+          type="button"
+          onclick="closeHistoryAdminModal()"
+          class="flex-1 py-2 rounded-lg text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 cursor-pointer"
+        >
+          キャンセル
+        </button>
+        <button
+          type="button"
+          onclick="confirmResetHistoryByAdmin()"
+          class="flex-1 py-2 rounded-lg text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 cursor-pointer"
+        >
+          履歴をリセット
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
+    import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-database.js";
+
+    const LOCAL_HISTORY_KEY = "stress_exchange_local_history_v1";
+    const ADMIN_PASSCODE = "1234";
+    const STRESSORS_STORAGE_KEY = "stress_exchange_custom_stressors_v1";
+
+    let transitionTimer = null;
+    let isAssessingNow = false;
+    let isAdminUnlocked = false;
+    let audioCtx = null;
+
+    function playBeep(freq = 2000, duration = 0.07) {
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.09, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    const allEntranceScreens = ['screen-entrance', 'screen-history', 'screen-guide'];
+
+    function openSubScreen(screenId) {
+      playBeep(2000, 0.07);
+      allEntranceScreens.forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('hidden');
+      });
+      const target = document.getElementById(screenId);
+      if (target) target.classList.remove('hidden');
+
+      if (screenId === 'screen-history') {
+        window.exhibitionHistoryData = loadInitialHistory();
+        renderEntranceHistoryList();
+      }
+    }
+
+    // 入口画面 → 査定画面（5秒ロード）
+    function startTransaction() {
+      if (transitionTimer) return;
+      playBeep(2000, 0.08);
+      const notice = document.getElementById('transition-notice');
+      const bar = document.getElementById('transition-loading-bar');
+
+      if (notice) {
+        notice.classList.remove('hidden');
+        notice.classList.add('flex');
+      }
+      if (bar) bar.style.width = '0%';
+
+      const durationMs = 5000;
+      const startTime = Date.now();
+
+      transitionTimer = setInterval(() => {
+        const elapsed = Date.now() - startTime;
+        const progress = Math.min(100, (elapsed / durationMs) * 100);
+        if (bar) bar.style.width = `${progress.toFixed(1)}%`;
+
+        if (elapsed >= durationMs) {
+          clearInterval(transitionTimer);
+          transitionTimer = null;
+          if (notice) {
+            notice.classList.add('hidden');
+            notice.classList.remove('flex');
+          }
+          document.getElementById('entrance-shell').classList.add('hidden');
+          document.getElementById('terminal-shell').classList.remove('hidden');
+          setViewMode('operator', false);
+          resetCurrentAmountsOnly();
+        }
+      }, 60);
+    }
+
+    function returnToEntranceScreen() {
+      if (transitionTimer) {
+        clearInterval(transitionTimer);
+        transitionTimer = null;
+      }
+
+      const overlay = document.getElementById('handover-overlay');
+      if (overlay) {
+        overlay.classList.add('hidden');
+        overlay.classList.remove('flex');
+      }
+
+      const textarea = document.getElementById('stress-input');
+      if (textarea) {
+        textarea.value = '';
+        updateCharCount();
+      }
+
+      resetCurrentAmountsOnly();
+
+      document.getElementById('app-shell').classList.remove('is-monitor-wide');
+      document.getElementById('terminal-shell').classList.add('hidden');
+      document.getElementById('entrance-shell').classList.remove('hidden');
+      openSubScreen('screen-entrance');
+    }
+
+    function continueWritingStress() {
+      const overlay = document.getElementById('handover-overlay');
+      if (overlay) {
+        overlay.classList.add('hidden');
+        overlay.classList.remove('flex');
+      }
+      const textarea = document.getElementById('stress-input');
+      if (textarea) {
+        textarea.value = '';
+        updateCharCount();
+        textarea.focus();
+      }
+    }
+
+    function scheduleReturnToEntrance(totalAmount) {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('mode') === 'monitor' || currentViewMode === 'monitor') {
+        return;
+      }
+
+      const overlay = document.getElementById('handover-overlay');
+      const amountEl = document.getElementById('handover-amount');
+      if (!overlay || !amountEl) return;
+
+      amountEl.textContent = `¥${Number(totalAmount || 0).toLocaleString()}`;
+      overlay.classList.remove('hidden');
+      overlay.classList.add('flex');
+    }
+
+    // お取引履歴データ
+    const sampleExhibitionHistory = [
+      { time: "12/15 11:42", text: "卒制の締め切り直前なのにデータの保存を忘れてソフトが落ちた", amount: 6800 },
+      { time: "12/15 11:28", text: "満員電車で足を踏まれたのに舌打ちされた", amount: 3200 },
+      { time: "12/15 11:15", text: "コンビニのレジ袋いりますか？に「大丈夫です」と言ったのに袋に入れられた", amount: 950 },
+      { time: "12/15 10:54", text: "バイト先のシフトが勝手に削られていたのに連絡がなかった", amount: 4500 },
+      { time: "12/15 10:31", text: "朝起きた瞬間から理由もなくずっと眠くてだるい", amount: 1800 },
+      { time: "12/15 10:12", text: "傘を持っていない日に限って急に土砂降りの雨が降ってくる", amount: 1400 }
+    ];
+
+    function loadInitialHistory() {
+      try {
+        const saved = localStorage.getItem(LOCAL_HISTORY_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            return parsed;
+          }
+        }
+      } catch (e) {}
+      return [...sampleExhibitionHistory];
+    }
+
+    window.exhibitionHistoryData = loadInitialHistory();
+
+    function renderEntranceHistoryList() {
+      const container = document.getElementById('historyListContainer');
+      const countEl = document.getElementById('historyTotalCount');
+      if (!container || !countEl) return;
+
+      const list = window.exhibitionHistoryData;
+      countEl.textContent = `${String(list.length).padStart(2, '0')} 件`;
+
+      if (list.length === 0) {
+        container.innerHTML = `<div class="p-8 text-center text-neutral-400 text-xs">まだお取引履歴はありません。</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map((item) => {
+        const parts = String(item.time || '').split(' ');
+        const datePart = parts[0] || '';
+        const timePart = parts[1] || '';
+        return `
+          <div class="grid grid-cols-12 items-center px-3 py-3 text-[11px] bg-white hover:bg-emerald-50/40 transition">
+            <div class="col-span-3 font-mono-num text-neutral-500 text-center leading-tight">
+              <div>${escapeHtml(datePart)}</div>
+              <div>${escapeHtml(timePart)}</div>
+            </div>
+            <div class="col-span-6 text-neutral-900 font-bold px-2 break-words leading-snug">
+              ${escapeHtml(item.text)}
+            </div>
+            <div class="col-span-3 text-right font-mono-num font-black text-[12.5px] pr-1" style="color: #2f8e4d;">
+              ¥${Number(item.amount).toLocaleString()}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function saveRecordToLocalHistory(record) {
+      try {
+        const list = loadInitialHistory();
+        list.unshift({
+          time: record.shortTimeStr || '',
+          text: record.inputText || '',
+          amount: Number(record.totalAmount) || 0
+        });
+        const trimmed = list.slice(0, 200);
+        window.exhibitionHistoryData = trimmed;
+        localStorage.setItem(LOCAL_HISTORY_KEY, JSON.stringify(trimmed));
+        renderEntranceHistoryList();
+      } catch (e) {}
+    }
+
+    // Firebase Realtime Database 連携
+    const firebaseConfig = {
+      apiKey: "AIzaSyCV5BTJO290yC_alteIb5lhUN9Os5gwu9M",
+      authDomain: "project-6623417345933428852.firebaseapp.com",
+      databaseURL: "https://project-6623417345933428852-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "project-6623417345933428852",
+      storageBucket: "project-6623417345933428852.firebasestorage.app",
+      messagingSenderId: "331655631710",
+      appId: "1:331655631710:web:c7e4d9a089b74f39a375cf",
+      measurementId: "G-EDE7QCDCKN"
+    };
+
+    let rtdb = null;
+    let terminalRef = null;
+    let isFirstSnapshot = true;
+
+    try {
+      const app = initializeApp(firebaseConfig);
+      rtdb = getDatabase(app);
+      terminalRef = ref(rtdb, 'terminals/main_terminal');
+
+      onValue(terminalRef, (snapshot) => {
+        if (isFirstSnapshot) {
+          isFirstSnapshot = false;
+          return;
+        }
+        if (snapshot.exists()) {
+          handleIncomingSyncMessage(snapshot.val());
+        }
+      });
+    } catch (e) {
+      console.error("Firebase 初期化エラー:", e);
+    }
+
+    const RECEIPT_LOGO_FILE = 'data:image/png;base64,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';
+    const RECEIPT_LOGO_FALLBACK_SVG = RECEIPT_LOGO_FILE;
+
+    const CATEGORIES = [
+      '物理的ストレッサー',
+      '化学的ストレッサー',
+      '生物的ストレッサー',
+      '心理的・社会的ストレッサー'
+    ];
+
+    const DEFAULT_STRESSORS = [
+      { id: 'p1', category: '物理的ストレッサー', name: '光・照明の違和感', points: 2, price: 100, keywords: ['眩しい', 'まぶしい', '暗い', '画面が光る'] },
+      { id: 'p2', category: '物理的ストレッサー', name: '暑さ・寒さ・空調不快', points: 4, price: 200, keywords: ['暑い', '寒い', '冷え', 'エアコン', '蒸し暑い'] },
+      { id: 'p3', category: '物理的ストレッサー', name: '乾燥・湿気による不快感', points: 8, price: 400, keywords: ['乾燥', '湿気', 'ジメジメ', '喉が乾く'] },
+      { id: 'p4', category: '物理的ストレッサー', name: '天候・気圧の変化', points: 12, price: 600, keywords: ['雨', '台風', '低気圧', '天気', '猛暑', '寒波'] },
+      { id: 'p5', category: '物理的ストレッサー', name: 'PC・機器トラブル・通信遅延', points: 15, price: 750, keywords: ['PC', 'パソコン', 'フリーズ', 'エラー', 'Wi-Fi', 'wifi', '充電', 'スマホ', '壊れ'] },
+      { id: 'p6', category: '物理的ストレッサー', name: '騒音・周囲のうるささ', points: 20, price: 1000, keywords: ['うるさい', '騒音', '工事', '話し声', '音'] },
+      { id: 'p7', category: '物理的ストレッサー', name: '満員電車・混雑・空間圧迫', points: 26, price: 1300, keywords: ['満員電車', '混雑', '人混み', '遅延', '狭い', '押し潰'] },
+
+      { id: 'c1', category: '化学的ストレッサー', name: '軽微な臭気・空気のよどみ', points: 4, price: 200, keywords: ['臭い', '匂い', '換気', '空気悪', '煙'] },
+      { id: 'c2', category: '化学的ストレッサー', name: '花粉・ホコリ・大気刺激', points: 8, price: 400, keywords: ['花粉', 'ホコリ', '黄砂', 'くしゃみ', '鼻水'] },
+      { id: 'c3', category: '化学的ストレッサー', name: '水分不足・栄養バランスの偏り', points: 10, price: 500, keywords: ['水分不足', '喉乾', 'コンビニ飯', '甘いもの', '栄養'] },
+      { id: 'c4', category: '化学的ストレッサー', name: '食生活の乱れ・空腹・食べすぎ', points: 15, price: 750, keywords: ['空腹', '食べすぎ', '食欲ない', '胃もたれ', '昼抜き'] },
+      { id: 'c5', category: '化学的ストレッサー', name: 'カフェイン・お酒・タバコ過剰', points: 24, price: 1200, keywords: ['コーヒー', 'カフェイン', 'エナジードリンク', '飲みすぎ', '酒', 'タバコ'] },
+      { id: 'c6', category: '化学的ストレッサー', name: '薬の服用・副作用・化学刺激', points: 30, price: 1500, keywords: ['薬', '副作用', '排気ガス', 'アレルギー'] },
+
+      { id: 'b1', category: '生物的ストレッサー', name: '一時的な眠気・軽いだるさ', points: 6, price: 300, keywords: ['眠い', 'あくび', 'ぼーっと', '気だるい'] },
+      { id: 'b2', category: '生物的ストレッサー', name: '目の疲れ・眼精疲労', points: 10, price: 500, keywords: ['目が痛', '眼精疲労', '目が疲れ', 'かすむ'] },
+      { id: 'b3', category: '生物的ストレッサー', name: '睡眠習慣の乱れ・寝不足', points: 16, price: 800, keywords: ['寝不足', '不眠', '徹夜', '夜更かし', '早起き', '眠気'] },
+      { id: 'b4', category: '生物的ストレッサー', name: '肩こり・腰痛・全身の疲労', points: 24, price: 1200, keywords: ['肩こり', '腰痛', '首', '疲労', '疲れ', 'だるい', '限界', '体力'] },
+      { id: 'b5', category: '生物的ストレッサー', name: '頭痛・胃痛・めまいなど不調', points: 35, price: 1750, keywords: ['頭痛', '頭が痛', '胃が', '腹痛', '動悸', 'めまい', '吐き気', '生理'] },
+      { id: 'b6', category: '生物的ストレッサー', name: '自分のケガや病気・発熱', points: 53, price: 2650, keywords: ['病気', 'ケガ', '発熱', '風邪', '熱', '病院', '入院', '手術', '喉が痛'] },
+
+      { id: 's1', category: '心理的・社会的ストレッサー', name: '予定変更・遅刻・小さなミス', points: 11, price: 550, keywords: ['予定変更', '遅刻', '忘れ物', 'ミス', '失敗', '面倒'] },
+      { id: 's2', category: '心理的・社会的ストレッサー', name: 'SNS・連絡・情報過多の疲れ', points: 15, price: 750, keywords: ['SNS', 'sns', '連絡', '返信', '通知', 'スマホ疲れ', '既読'] },
+      { id: 's3', category: '心理的・社会的ストレッサー', name: '上司・職場・学校の対人摩擦', points: 23, price: 1150, keywords: ['上司', '先生', '先輩', '怒られ', '理不尽', '職場', '学校'] },
+      { id: 's4', category: '心理的・社会的ストレッサー', name: '業務量増加・締切プレッシャー', points: 29, price: 1450, keywords: ['締切', '納期', '残業', '仕事', 'タスク', '修正', '会議', '課題', '忙し'] },
+      { id: 's5', category: '心理的・社会的ストレッサー', name: '友人・家族・恋人との関係悩み', points: 35, price: 1750, keywords: ['人間関係', '気疲れ', 'しんどい', '友人', '友達', '家族', '親', '恋人', '彼氏', '彼女', '嫌い', 'イライラ'] },
+      { id: 's6', category: '心理的・社会的ストレッサー', name: '経済状態の変化・お金や将来不安', points: 38, price: 1900, keywords: ['お金', '金欠', '将来', '不安', '焦り', '就活', '進路', '落ち込', '孤独'] },
+      { id: 's7', category: '心理的・社会的ストレッサー', name: '解雇・失職・居場所の喪失', points: 47, price: 2350, keywords: ['クビ', '解雇', '退職', '失業', '不採用', '退学', '孤立'] },
+      { id: 's8', category: '心理的・社会的ストレッサー', name: '大切な存在の喪失・人生の危機', points: 100, price: 5000, keywords: ['死', '亡くな', '死別', '別れ', '離婚', '消えたい', '生きてる'] }
+    ];
+
+    function loadSavedStressors() {
+      try {
+        const saved = localStorage.getItem(STRESSORS_STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            return parsed;
+          }
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_STRESSORS));
+    }
+
+    function saveStressorsToStorage() {
+      try {
+        localStorage.setItem(STRESSORS_STORAGE_KEY, JSON.stringify(activeStressors));
+      } catch (e) {}
+    }
+
+    let activeStressors = loadSavedStressors();
+    let currentViewMode = 'operator';
+    let currentSelectedCategory = CATEGORIES[0];
+    let latestRecord = null;
+    let childMonitorWindow = null;
+    let lastProcessedEventId = null;
+
+    const slotIntervals = [null, null, null, null];
+    const slotStates = [null, null, null, null];
+    const slotAssignedAt = [0, 0, 0, 0];
+
+    let currentCatSums = {
+      '物理的ストレッサー': 0,
+      '化学的ストレッサー': 0,
+      '生物的ストレッサー': 0,
+      '心理的・社会的ストレッサー': 0
+    };
+
+    const SYNC_STORAGE_KEY = 'stress_exchange_payload_v4';
+    const syncChannel = ('BroadcastChannel' in window)
+      ? new BroadcastChannel('stress_exchange_sync_v4')
+      : null;
+
+    async function broadcastSyncMessage(payload) {
+      const enriched = {
+        ...payload,
+        eventId: `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+        updatedAt: Date.now()
+      };
+      lastProcessedEventId = enriched.eventId;
+
+      if (syncChannel) {
+        try { syncChannel.postMessage(enriched); } catch (e) {}
+      }
+      try { localStorage.setItem(SYNC_STORAGE_KEY, JSON.stringify(enriched)); } catch (e) {}
+      try {
+        if (childMonitorWindow && !childMonitorWindow.closed) {
+          childMonitorWindow.postMessage(enriched, '*');
+        }
+      } catch (e) {}
+      try {
+        if (window.opener && !window.opener.closed) {
+          window.opener.postMessage(enriched, '*');
+        }
+      } catch (e) {}
+      if (terminalRef) {
+        try { await set(terminalRef, enriched); } catch (e) {}
+      }
+    }
+
+    function handleIncomingSyncMessage(msg) {
+      if (!msg || !msg.type) return;
+      if (msg.eventId && msg.eventId === lastProcessedEventId) return;
+      if (msg.eventId) lastProcessedEventId = msg.eventId;
+
+      if (msg.type === 'ASSESS_RESULT' && msg.record) {
+        latestRecord = msg.record;
+        setCurrentAmounts(msg.record);
+        saveRecordToLocalHistory(msg.record);
+        buildPrintableReceiptHTML(msg.record);
+        assignToMonitorSlot(msg.record, isMonitorDisplayActive());
+      } else if (msg.type === 'STANDBY_MONITOR') {
+        resetCurrentAmountsOnly();
+        resetAllMonitorSlots();
+      } else if (msg.type === 'RESET_ALL') {
+        resetCurrentAmountsOnly();
+        resetAllMonitorSlots();
+      }
+    }
+
+    if (syncChannel) {
+      syncChannel.onmessage = (event) => handleIncomingSyncMessage(event.data);
+    }
+    window.addEventListener('storage', (event) => {
+      if (event.key === SYNC_STORAGE_KEY && event.newValue) {
+        try { handleIncomingSyncMessage(JSON.parse(event.newValue)); } catch (e) {}
+      }
+    });
+    window.addEventListener('message', (event) => {
+      handleIncomingSyncMessage(event.data);
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initMonitorGridHTML();
+      renderEntranceHistoryList();
+
+      const params = new URLSearchParams(window.location.search);
+      const modeParam = params.get('mode');
+      if (modeParam === 'monitor') {
+        document.getElementById('entrance-shell').classList.add('hidden');
+        document.getElementById('terminal-shell').classList.remove('hidden');
+        document.getElementById('app-shell').classList.add('is-monitor-wide');
+        setViewMode('monitor', true);
+      }
+
+      renderRateModalTabs();
+      renderRateModalItems();
+      updateOperatorDashboard();
+    });
+
+    function setViewMode(mode, isDedicatedMonitorWindow = false) {
+      currentViewMode = mode;
+      const opView = document.getElementById('operator-view');
+      const monView = document.getElementById('monitor-view');
+      const topHeader = document.getElementById('top-nav-header');
+      const shell = document.getElementById('app-shell');
+
+      if (mode === 'monitor') {
+        opView.classList.add('hidden');
+        monView.classList.remove('hidden');
+        shell.classList.add('is-monitor-wide');
+        if (topHeader) {
+          topHeader.classList.remove('hidden');
+          const btns = topHeader.querySelectorAll('button');
+          btns.forEach((b) => b.classList.add('hidden'));
+          topHeader.classList.remove('justify-between');
+          topHeader.classList.add('justify-center');
+          const title = topHeader.querySelector('h1');
+          if (title) {
+            title.classList.remove('text-[15px]');
+            title.classList.add('text-[20px]');
+          }
+        }
+        renderMonitorCards();
+      } else {
+        opView.classList.remove('hidden');
+        monView.classList.add('hidden');
+        shell.classList.remove('is-monitor-wide');
+        if (topHeader) {
+          topHeader.classList.remove('hidden');
+          const btns = topHeader.querySelectorAll('button');
+          btns.forEach((b) => b.classList.remove('hidden'));
+          topHeader.classList.remove('justify-center');
+          topHeader.classList.add('justify-between');
+          const title = topHeader.querySelector('h1');
+          if (title) {
+            title.classList.remove('text-[20px]');
+            title.classList.add('text-[15px]');
+          }
+        }
+      }
+    }
+
+    function openMonitorWindow() {
+      const url = new URL(window.location.href);
+      url.searchParams.set('mode', 'monitor');
+      childMonitorWindow = window.open(url.toString(), 'StressMonitorWindow', 'width=1280,height=900');
+      showToast('別ウィンドウでモニター画面（4人対応）を開きました');
+    }
+
+    function updateCharCount() {
+      const textarea = document.getElementById('stress-input');
+      const countEl = document.getElementById('char-count-num');
+      if (!textarea || !countEl) return;
+      countEl.textContent = String(textarea.value.length).padStart(2, '0');
+    }
+
+    function insertSample(text) {
+      const textarea = document.getElementById('stress-input');
+      if (!textarea) return;
+      textarea.value = text;
+      updateCharCount();
+      textarea.focus();
+    }
+
+    function clearInputAndStandby() {
+      const textarea = document.getElementById('stress-input');
+      if (textarea) {
+        textarea.value = '';
+        updateCharCount();
+      }
+      resetCurrentAmountsOnly();
+      resetAllMonitorSlots();
+      broadcastSyncMessage({ type: 'STANDBY_MONITOR' });
+      showToast('入力欄をクリアしました');
+    }
+
+    function clearMonitorSlotsOnly() {
+      resetAllMonitorSlots();
+      showToast('モニターの4枠を待機状態に戻しました');
+    }
+
+    function submitStressAssessment() {
+      if (isAssessingNow) return;
+      const textarea = document.getElementById('stress-input');
+      if (!textarea) return;
+
+      const rawText = textarea.value.trim();
+      if (!rawText) {
+        showToast('文章を入力してください');
+        textarea.focus();
+        return;
+      }
+
+      isAssessingNow = true;
+      runAssessmentLoadingScreen(() => {
+        isAssessingNow = false;
+        executeStressCalculation(rawText, textarea);
+      });
+    }
+
+    function runAssessmentLoadingScreen(onComplete) {
+      const overlay = document.getElementById('assess-loading-overlay');
+      const bar = document.getElementById('assess-loading-bar');
+      const stepEl = document.getElementById('assess-loading-step');
+
+      if (!overlay || !bar || !stepEl) {
+        onComplete();
+        return;
+      }
+
+      const steps = [
+        '記述されたストレス文章をスキャン中...',
+        '4大ストレッサーカテゴリーへ分類中...',
+        '精神負荷レートと照合・金額を算出中...',
+        '換金明細データの最終確認中...'
+      ];
+
+      overlay.classList.remove('hidden');
+      overlay.classList.add('flex');
+      bar.style.width = '0%';
+      stepEl.textContent = steps[0];
+
+      const durationMs = 7000;
+      const startTime = Date.now();
+
+      const timer = setInterval(() => {
+        const elapsed = Date.now() - startTime;
+        const progress = Math.min(100, (elapsed / durationMs) * 100);
+        bar.style.width = `${progress.toFixed(1)}%`;
+
+        const stepIndex = Math.min(steps.length - 1, Math.floor((elapsed / durationMs) * steps.length));
+        stepEl.textContent = steps[stepIndex];
+
+        if (elapsed >= durationMs) {
+          clearInterval(timer);
+          bar.style.width = '100%';
+          overlay.classList.add('hidden');
+          overlay.classList.remove('flex');
+          onComplete();
+        }
+      }, 60);
+    }
+
+    function executeStressCalculation(rawText, textarea) {
+      const lowerText = rawText.toLowerCase();
+      const matchedItems = [];
+      const catSums = {
+        '物理的ストレッサー': 0,
+        '化学的ストレッサー': 0,
+        '生物的ストレッサー': 0,
+        '心理的・社会的ストレッサー': 0
+      };
+
+      activeStressors.forEach((stressor) => {
+        const hitKw = stressor.keywords.find((kw) => lowerText.includes(String(kw).toLowerCase()));
+        if (hitKw) {
+          const price = Number(stressor.price) || 0;
+          matchedItems.push({
+            id: stressor.id,
+            category: stressor.category,
+            name: stressor.name,
+            points: stressor.points,
+            price,
+            matchedKeyword: hitKw
+          });
+          catSums[stressor.category] += price;
+        }
+      });
+
+      const totalAmount = matchedItems.reduce((sum, item) => sum + item.price, 0);
+
+      const now = new Date();
+      const weekdays = ['日', '月', '火', '水', '木', '金', '土'];
+      const dateTimeStr = `${now.getFullYear()}年${String(now.getMonth() + 1).padStart(2, '0')}月${String(now.getDate()).padStart(2, '0')}日 (${weekdays[now.getDay()]}) ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      const shortTimeStr = `${String(now.getMonth() + 1).padStart(2, '0')}/${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      const receiptNo = String(Math.floor(10000000 + Math.random() * 90000000));
+
+      const record = {
+        dateTimeStr,
+        shortTimeStr,
+        receiptNo,
+        inputText: rawText,
+        items: matchedItems,
+        catSums,
+        totalAmount
+      };
+
+      textarea.value = '';
+      updateCharCount();
+
+      latestRecord = record;
+      setCurrentAmounts(record);
+      saveRecordToLocalHistory(record);
+      buildPrintableReceiptHTML(record);
+
+      broadcastSyncMessage({ type: 'ASSESS_RESULT', record });
+      assignToMonitorSlot(record, isMonitorDisplayActive());
+      scheduleReturnToEntrance(record.totalAmount);
+    }
+
+    const MONITOR_MAX_SLOTS = 6;
+    const MONITOR_EXPIRE_MS = 2 * 60 * 1000; // 2分
+    let monitorEntries = []; // [{ uid, record, assignedAt, isRolling, displayTotal, rollingTimer, expireTimer }]
+
+    function initMonitorGridHTML() {
+      renderMonitorCards();
+    }
+
+    function renderMonitorCards() {
+      const listEl = document.getElementById('monitor-cards-list');
+      const emptyEl = document.getElementById('monitor-empty-state');
+      if (!listEl || !emptyEl) return;
+
+      if (monitorEntries.length === 0) {
+        listEl.innerHTML = '';
+        listEl.classList.add('hidden');
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      listEl.classList.remove('hidden');
+
+      listEl.innerHTML = monitorEntries.map((entry) => {
+        const rec = entry.record || {};
+        const sums = rec.catSums || {};
+        const pVal = entry.isRolling ? '---' : Number(sums['物理的ストレッサー'] || 0).toLocaleString();
+        const cVal = entry.isRolling ? '---' : Number(sums['化学的ストレッサー'] || 0).toLocaleString();
+        const bVal = entry.isRolling ? '---' : Number(sums['生物的ストレッサー'] || 0).toLocaleString();
+        const sVal = entry.isRolling ? '---' : Number(sums['心理的・社会的ストレッサー'] || 0).toLocaleString();
+        const totalText = entry.isRolling
+          ? `¥${Number(entry.displayTotal || 0).toLocaleString()}`
+          : `¥${Number(rec.totalAmount || 0).toLocaleString()}`;
+
+        return `
+          <div class="bg-white/95 rounded-[22px] px-5 sm:px-7 py-4 sm:py-5 shadow-xs animate-row-reveal" style="border: 1.5px solid #3ea55a;">
+            <div class="font-mono-num text-[13px] sm:text-[14px] font-bold text-black mb-2">
+              No.${escapeHtml(rec.receiptNo || '00000000')}
+            </div>
+
+            <div class="rounded-[18px] bg-[#ebebeb] border border-neutral-300/90 px-4 sm:px-5 py-3.5 text-[13px] sm:text-[14px] font-medium text-neutral-900 leading-relaxed whitespace-pre-wrap break-words min-h-[58px] mb-3.5">
+              ${escapeHtml(rec.inputText || '')}
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2.5">
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 flex-1 min-w-[260px]">
+                <div class="rounded-[10px] px-2.5 py-1.5 text-center" style="background-color: #93d3a5;">
+                  <div class="text-[8px] font-bold text-neutral-800 leading-tight">物理的ストレッサー</div>
+                  <div class="font-mono-num text-[11px] font-black text-black mt-0.5">¥${pVal}</div>
+                </div>
+                <div class="rounded-[10px] px-2.5 py-1.5 text-center" style="background-color: #82c4b7;">
+                  <div class="text-[8px] font-bold text-neutral-800 leading-tight">化学的ストレッサー</div>
+                  <div class="font-mono-num text-[11px] font-black text-black mt-0.5">¥${cVal}</div>
+                </div>
+                <div class="rounded-[10px] px-2.5 py-1.5 text-center" style="background-color: #7cc0c9;">
+                  <div class="text-[8px] font-bold text-neutral-800 leading-tight">生物的ストレッサー</div>
+                  <div class="font-mono-num text-[11px] font-black text-black mt-0.5">¥${bVal}</div>
+                </div>
+                <div class="rounded-[10px] px-2.5 py-1.5 text-center" style="background-color: #c2dea0;">
+                  <div class="text-[7.5px] font-bold text-neutral-800 leading-tight">心理・社会的ストレッサー</div>
+                  <div class="font-mono-num text-[11px] font-black text-black mt-0.5">¥${sVal}</div>
+                </div>
+              </div>
+
+              <div class="font-mono-num text-[26px] sm:text-[30px] font-bold tracking-tight shrink-0 pl-2" style="color: ${entry.isRolling ? '#d97706' : '#3ea55a'};">
+                ${totalText}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function removeMonitorEntryByUid(uid) {
+      const idx = monitorEntries.findIndex((e) => e.uid === uid);
+      if (idx === -1) return;
+      const entry = monitorEntries[idx];
+      if (entry.rollingTimer) clearInterval(entry.rollingTimer);
+      if (entry.expireTimer) clearTimeout(entry.expireTimer);
+      monitorEntries.splice(idx, 1);
+      renderMonitorCards();
+    }
+
+    function resetSingleMonitorSlot(slotIdx) {
+      if (monitorEntries[slotIdx]) {
+        removeMonitorEntryByUid(monitorEntries[slotIdx].uid);
+      }
+    }
+
+    function assignToMonitorSlot(record, shouldAutoPrint) {
+      // 定員6名を超えた場合は一番古いもの（先頭）を押し出して入れ替える
+      while (monitorEntries.length >= MONITOR_MAX_SLOTS) {
+        const oldest = monitorEntries.shift();
+        if (oldest.rollingTimer) clearInterval(oldest.rollingTimer);
+        if (oldest.expireTimer) clearTimeout(oldest.expireTimer);
+      }
+
+      const uid = `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+      const entry = {
+        uid,
+        record,
+        assignedAt: Date.now(),
+        isRolling: true,
+        displayTotal: 0,
+        rollingTimer: null,
+        expireTimer: null
+      };
+
+      monitorEntries.push(entry);
+      renderMonitorCards();
+
+      let ticks = 0;
+      entry.rollingTimer = setInterval(() => {
+        entry.displayTotal = (Math.floor(Math.random() * 80) + 1) * 50;
+        ticks++;
+        renderMonitorCards();
+
+        if (ticks >= 14) {
+          clearInterval(entry.rollingTimer);
+          entry.rollingTimer = null;
+          entry.isRolling = false;
+          renderMonitorCards();
+
+          // 2分経ったら自動で消去
+          entry.expireTimer = setTimeout(() => {
+            removeMonitorEntryByUid(uid);
+          }, MONITOR_EXPIRE_MS);
+
+          if (shouldAutoPrint) triggerThermalPrint();
+        }
+      }, 75);
+    }
+
+    function resetAllMonitorSlots() {
+      monitorEntries.forEach((entry) => {
+        if (entry.rollingTimer) clearInterval(entry.rollingTimer);
+        if (entry.expireTimer) clearTimeout(entry.expireTimer);
+      });
+      monitorEntries = [];
+      renderMonitorCards();
+    }
+
+    function setCurrentAmounts(record) {
+      CATEGORIES.forEach((cat) => {
+        currentCatSums[cat] = record.catSums[cat] || 0;
+      });
+      updateOperatorDashboard(true);
+    }
+
+    function resetCurrentAmountsOnly() {
+      CATEGORIES.forEach((cat) => {
+        currentCatSums[cat] = 0;
+      });
+      updateOperatorDashboard(false);
+    }
+
+    function updateOperatorDashboard(animateTotal = false) {
+      const pVal = currentCatSums['物理的ストレッサー'] || 0;
+      const cVal = currentCatSums['化学的ストレッサー'] || 0;
+      const bVal = currentCatSums['生物的ストレッサー'] || 0;
+      const sVal = currentCatSums['心理的・社会的ストレッサー'] || 0;
+      const currentTotal = pVal + cVal + bVal + sVal;
+
+      const totalEl = document.getElementById('operator-total-amount');
+      const wrapper = document.getElementById('operator-total-display');
+      if (totalEl) totalEl.textContent = currentTotal.toLocaleString();
+
+      document.getElementById('cat-amount-p').textContent = pVal.toLocaleString();
+      document.getElementById('cat-amount-c').textContent = cVal.toLocaleString();
+      document.getElementById('cat-amount-b').textContent = bVal.toLocaleString();
+      document.getElementById('cat-amount-s').textContent = sVal.toLocaleString();
+
+      if (animateTotal && wrapper) {
+        wrapper.classList.add('scale-105');
+        setTimeout(() => wrapper.classList.remove('scale-105'), 240);
+      }
+
+      const circumference = 2 * Math.PI * 46;
+      const segments = [
+        { id: 'pie-seg-p', val: pVal },
+        { id: 'pie-seg-c', val: cVal },
+        { id: 'pie-seg-b', val: bVal },
+        { id: 'pie-seg-s', val: sVal }
+      ];
+
+      let accumulatedOffset = 0;
+      segments.forEach((seg) => {
+        const el = document.getElementById(seg.id);
+        if (currentTotal <= 0 || seg.val <= 0) {
+          if (el) {
+            el.setAttribute('stroke-dasharray', `0 ${circumference.toFixed(2)}`);
+            el.setAttribute('stroke-dashoffset', '0');
+          }
+        } else {
+          const ratio = seg.val / currentTotal;
+          const dashLen = ratio * circumference;
+          if (el) {
+            el.setAttribute('stroke-dasharray', `${dashLen.toFixed(2)} ${circumference.toFixed(2)}`);
+            el.setAttribute('stroke-dashoffset', `${(-accumulatedOffset).toFixed(2)}`);
+          }
+          accumulatedOffset += dashLen;
+        }
+      });
+
+      const centerLabel = document.getElementById('pie-center-label');
+      if (centerLabel) {
+        centerLabel.textContent = currentTotal > 0 ? '100%' : '00%';
+      }
+    }
+
+    function buildReceiptHTML(record) {
+      const inputLinesHtml = String(record.inputText || '')
+        .split(/\r?\n/)
+        .map((line) => `<div class="rcp-input-center-line">${escapeHtml(line)}</div>`)
+        .join('');
+
+      const itemsList = Array.isArray(record.items) ? record.items : [];
+      let itemsHtml = '';
+      if (itemsList.length > 0) {
+        itemsHtml = itemsList.map((item) => `
+          <div class="rcp-entry">
+            <div class="rcp-entry-top">
+              <div class="rcp-entry-name">${escapeHtml(item.name)}</div>
+              <div class="rcp-entry-price rcp-mono">¥ ${Number(item.price).toLocaleString()}</div>
+            </div>
+            <div class="rcp-entry-sub">検出: ${escapeHtml(item.matchedKeyword)}</div>
+          </div>
+        `).join('');
+      } else {
+        itemsHtml = `
+          <div class="rcp-entry">
+            <div class="rcp-entry-top">
+              <div class="rcp-entry-name">該当ストレッサーなし</div>
+              <div class="rcp-entry-price rcp-mono">¥ 0</div>
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="rcp-sheet">
+          <div class="rcp-logo-wrap">
+            <img
+              src="${RECEIPT_LOGO_FILE}"
+              onerror="this.onerror=null;this.src='${RECEIPT_LOGO_FALLBACK_SVG}';"
+              alt="STRESS EXCHANGE"
+              class="rcp-logo-fixed"
+            />
+          </div>
+          <div class="rcp-meta-block">
+            <div>北名古屋市徳重西沼 65 番地</div>
+            <div class="rcp-mono">${escapeHtml(record.dateTimeStr)}</div>
+            <div>担当:横井</div>
+          </div>
+          <div class="rcp-title-box">領収書</div>
+          <div class="rcp-input-center">${inputLinesHtml}</div>
+          <div class="rcp-dash-line"></div>
+          ${itemsHtml}
+          <div class="rcp-solid-line"></div>
+          <div class="rcp-total-row">
+            <span class="rcp-total-label">合計</span>
+            <span class="rcp-total-val rcp-mono">¥ ${Number(record.totalAmount || 0).toLocaleString()}</span>
+          </div>
+          <div class="rcp-dash-line"></div>
+          <div class="rcp-footer-block">
+            <div>換金明細は上記のとおりです。</div>
+            <div>またのご利用お待ちしております。</div>
+            <div class="rcp-footer-no rcp-mono">No. ${escapeHtml(record.receiptNo)}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function buildPrintableReceiptHTML(record) {
+      const printContainer = document.getElementById('print-only-receipt');
+      if (!printContainer) return;
+      printContainer.innerHTML = buildReceiptHTML(record);
+    }
+
+    function isMonitorDisplayActive() {
+      const params = new URLSearchParams(window.location.search);
+      return params.get('mode') === 'monitor' || currentViewMode === 'monitor';
+    }
+
+    function triggerThermalPrint() {
+      if (!latestRecord) return;
+      if (!isMonitorDisplayActive()) return;
+      buildPrintableReceiptHTML(latestRecord);
+      setTimeout(() => { window.print(); }, 120);
+    }
+
+    function toggleReceiptPreviewModal(isOpen) {
+      const modal = document.getElementById('receipt-preview-modal');
+      const paper = document.getElementById('receipt-preview-paper');
+      if (!modal || !paper) return;
+
+      if (isOpen) {
+        const sampleOrLatest = latestRecord || {
+          dateTimeStr: '0000年00月00日 (0) 00:00',
+          receiptNo: '00000000',
+          inputText: '暑いし満員電車で押し潰された。\n昨夜は寝不足のまま締切に追われてしんどい。',
+          items: [
+            { name: '暑さ・寒さ・空調不快', price: 200, matchedKeyword: '暑い' },
+            { name: '満員電車・混雑・空間圧迫', price: 1300, matchedKeyword: '満員電車' },
+            { name: '睡眠習慣の乱れ・寝不足', price: 800, matchedKeyword: '寝不足' },
+            { name: '友人・家族・恋人との関係悩み', price: 1700, matchedKeyword: 'しんどい' }
+          ],
+          totalAmount: 4000
+        };
+        paper.innerHTML = buildReceiptHTML(sampleOrLatest);
+        modal.classList.remove('hidden');
+      } else {
+        modal.classList.add('hidden');
+      }
+    }
+
+    function toggleRateModal(isOpen) {
+      const modal = document.getElementById('rate-modal');
+      if (!modal) return;
+      if (isOpen) {
+        modal.classList.remove('hidden');
+        updateAdminUIState();
+        renderRateModalTabs();
+        renderRateModalItems();
+      } else {
+        modal.classList.add('hidden');
+        const authBox = document.getElementById('admin-auth-box');
+        if (authBox) authBox.classList.add('hidden');
+      }
+    }
+
+    function toggleAdminAuthBox() {
+      if (isAdminUnlocked) {
+        isAdminUnlocked = false;
+        updateAdminUIState();
+        renderRateModalItems();
+        showToast('管理者編集モードをロックしました');
+        return;
+      }
+      const authBox = document.getElementById('admin-auth-box');
+      const passInput = document.getElementById('admin-passcode-input');
+      if (!authBox) return;
+      authBox.classList.toggle('hidden');
+      if (!authBox.classList.contains('hidden') && passInput) {
+        passInput.value = '';
+        passInput.focus();
+      }
+    }
+
+    function verifyAdminPasscode() {
+      const passInput = document.getElementById('admin-passcode-input');
+      if (!passInput) return;
+      if (passInput.value === ADMIN_PASSCODE) {
+        isAdminUnlocked = true;
+        passInput.value = '';
+        document.getElementById('admin-auth-box').classList.add('hidden');
+        updateAdminUIState();
+        renderRateModalItems();
+        showToast('管理者ロックを解除しました');
+      } else {
+        showToast('パスコードが違います');
+        passInput.value = '';
+        passInput.focus();
+      }
+    }
+
+    function updateAdminUIState() {
+      const badge = document.getElementById('admin-status-badge');
+      const btn = document.getElementById('btn-admin-toggle');
+      const addForm = document.getElementById('admin-add-form');
+      const totalCountEl = document.getElementById('rate-total-count');
+
+      if (totalCountEl) totalCountEl.textContent = String(activeStressors.length);
+
+      if (isAdminUnlocked) {
+        if (badge) {
+          badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-600 text-white';
+          badge.textContent = '🔓 編集モード';
+        }
+        if (btn) btn.textContent = '🔒 ロック';
+        if (addForm) addForm.classList.remove('hidden');
+      } else {
+        if (badge) {
+          badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-600';
+          badge.textContent = '閲覧専用';
+        }
+        if (btn) btn.textContent = '🔒 管理者編集';
+        if (addForm) addForm.classList.add('hidden');
+      }
+    }
+
+    function renderRateModalTabs() {
+      const tabsEl = document.getElementById('rate-category-tabs');
+      if (!tabsEl) return;
+      tabsEl.innerHTML = CATEGORIES.map((cat) => {
+        const isActive = cat === currentSelectedCategory;
+        return `
+          <button
+            type="button"
+            onclick="selectRateCategory('${escapeHtml(cat)}')"
+            class="px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap cursor-pointer ${
+              isActive
+                ? 'bg-[#3ea55a] text-white'
+                : 'bg-white text-slate-600 border border-slate-200'
+            }"
+          >
+            ${escapeHtml(cat)}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectRateCategory(cat) {
+      currentSelectedCategory = cat;
+      renderRateModalTabs();
+      renderRateModalItems();
+    }
+
+    function renderRateModalItems() {
+      const container = document.getElementById('rate-items-container');
+      const totalCountEl = document.getElementById('rate-total-count');
+      if (totalCountEl) totalCountEl.textContent = String(activeStressors.length);
+      if (!container) return;
+
+      const items = activeStressors.filter((s) => s.category === currentSelectedCategory);
+      container.innerHTML = items.map((item) => {
+        if (isAdminUnlocked) {
+          return `
+            <div class="rounded-xl bg-emerald-50/40 border border-emerald-200 p-3 space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <input type="text" value="${escapeHtml(item.name)}" onchange="updateItemName('${escapeHtml(item.id)}', this.value)" class="flex-1 rounded-lg bg-white border border-slate-300 px-2 py-1 text-xs font-bold text-slate-900" />
+                <div class="flex items-center gap-1">
+                  <span class="font-mono-num text-xs text-slate-500">¥</span>
+                  <input type="number" min="0" step="50" value="${Number(item.price)}" onchange="updateItemPrice('${escapeHtml(item.id)}', this.value)" class="w-20 rounded-lg bg-white border border-emerald-400 px-2 py-1 text-right font-mono-num text-xs font-bold text-emerald-700" />
+                  <button type="button" onclick="deleteStressorItem('${escapeHtml(item.id)}')" class="px-2 py-1 rounded-lg text-[10px] font-bold text-rose-600 border border-rose-200 cursor-pointer">削除</button>
+                </div>
+              </div>
+              <input type="text" value="${escapeHtml(item.keywords.join(', '))}" onchange="updateItemKeywords('${escapeHtml(item.id)}', this.value)" class="w-full rounded-lg bg-white border border-slate-300 px-2 py-1 text-[11px] text-slate-700" />
+            </div>
+          `;
+        }
+        return `
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 flex items-center justify-between gap-3">
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5">
+                <span class="text-xs font-bold text-slate-900">${escapeHtml(item.name)}</span>
+                <span class="font-mono-num text-[10px] font-semibold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">${Number(item.points)}pt</span>
+              </div>
+              <div class="text-[10.5px] text-slate-500 mt-0.5 truncate">
+                判定語: ${item.keywords.map((k) => escapeHtml(k)).join('、')}
+              </div>
+            </div>
+            <div class="font-mono-num text-xs font-bold text-emerald-700 whitespace-nowrap">
+              ¥${Number(item.price).toLocaleString()}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateItemName(id, val) {
+      if (!isAdminUnlocked) return;
+      const target = activeStressors.find((s) => s.id === id);
+      if (target && String(val || '').trim()) {
+        target.name = String(val).trim();
+        saveStressorsToStorage();
+        showToast('項目名を更新しました');
+      }
+    }
+    function updateItemKeywords(id, val) {
+      if (!isAdminUnlocked) return;
+      const target = activeStressors.find((s) => s.id === id);
+      const list = String(val || '').split(/[,、]/).map((s) => s.trim()).filter(Boolean);
+      if (target && list.length > 0) {
+        target.keywords = list;
+        saveStressorsToStorage();
+        showToast('判定語を更新しました');
+      }
+    }
+    function updateItemPrice(id, val) {
+      if (!isAdminUnlocked) return;
+      const target = activeStressors.find((s) => s.id === id);
+      if (!target) return;
+      const num = parseInt(val, 10);
+      target.price = Number.isNaN(num) ? 0 : Math.max(0, num);
+      target.points = Math.max(1, Math.round(target.price / 50));
+      saveStressorsToStorage();
+      showToast('金額を更新しました');
+    }
+    function addNewStressorItem() {
+      if (!isAdminUnlocked) return;
+      const name = document.getElementById('new-stressor-name').value.trim();
+      const keywords = document.getElementById('new-stressor-keywords').value.split(/[,、]/).map((s) => s.trim()).filter(Boolean);
+      const price = parseInt(document.getElementById('new-stressor-price').value, 10);
+      if (!name || keywords.length === 0 || Number.isNaN(price) || price < 0) {
+        showToast('すべて入力してください');
+        return;
+      }
+      activeStressors.push({ id: 'custom_' + Date.now(), category: currentSelectedCategory, name, points: Math.max(1, Math.round(price / 50)), price, keywords });
+      document.getElementById('new-stressor-name').value = '';
+      document.getElementById('new-stressor-keywords').value = '';
+      document.getElementById('new-stressor-price').value = '';
+      saveStressorsToStorage();
+      renderRateModalItems();
+      showToast(`「${name}」を追加しました`);
+    }
+    function deleteStressorItem(id) {
+      if (!isAdminUnlocked) return;
+      activeStressors = activeStressors.filter((s) => s.id !== id);
+      saveStressorsToStorage();
+      renderRateModalItems();
+      showToast('項目を削除しました');
+    }
+    function resetStressorsToDefault() {
+      if (!isAdminUnlocked) return;
+      activeStressors = JSON.parse(JSON.stringify(DEFAULT_STRESSORS));
+      saveStressorsToStorage();
+      renderRateModalItems();
+      showToast('初期レートに戻しました');
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const box = document.getElementById('toast-box');
+      const text = document.getElementById('toast-text');
+      if (!box || !text) return;
+      text.textContent = msg;
+      box.classList.remove('opacity-0', 'translate-y-2');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.classList.add('opacity-0', 'translate-y-2');
+      }, 2200);
+    }
+
+    function escapeHtml(val) {
+      return String(val ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    window.openSubScreen = openSubScreen;
+    window.startTransaction = startTransaction;
+    window.returnToEntranceScreen = returnToEntranceScreen;
+    window.continueWritingStress = continueWritingStress;
+    window.setViewMode = setViewMode;
+    window.toggleReceiptPreviewModal = toggleReceiptPreviewModal;
+    window.toggleRateModal = toggleRateModal;
+    window.toggleAdminAuthBox = toggleAdminAuthBox;
+    window.verifyAdminPasscode = verifyAdminPasscode;
+    window.openMonitorWindow = openMonitorWindow;
+    window.updateCharCount = updateCharCount;
+    window.insertSample = insertSample;
+    window.clearInputAndStandby = clearInputAndStandby;
+    window.clearMonitorSlotsOnly = clearMonitorSlotsOnly;
+    window.submitStressAssessment = submitStressAssessment;
+    window.triggerThermalPrint = triggerThermalPrint;
+    window.selectRateCategory = selectRateCategory;
+    window.updateItemName = updateItemName;
+    window.updateItemKeywords = updateItemKeywords;
+    window.updateItemPrice = updateItemPrice;
+    window.addNewStressorItem = addNewStressorItem;
+    window.deleteStressorItem = deleteStressorItem;
+    window.resetStressorsToDefault = resetStressorsToDefault;
+
+    function openHistoryAdminModal() {
+      const modal = document.getElementById('history-admin-modal');
+      const input = document.getElementById('history-admin-pass-input');
+      if (!modal) return;
+      modal.classList.remove('hidden');
+      if (input) {
+        input.value = '';
+        setTimeout(() => input.focus(), 50);
+      }
+    }
+
+    function closeHistoryAdminModal() {
+      const modal = document.getElementById('history-admin-modal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function confirmResetHistoryByAdmin() {
+      const input = document.getElementById('history-admin-pass-input');
+      if (!input) return;
+      if (input.value !== ADMIN_PASSCODE) {
+        showToast('パスコードが違います');
+        input.value = '';
+        input.focus();
+        return;
+      }
+      try {
+        window.exhibitionHistoryData = [];
+        localStorage.setItem(LOCAL_HISTORY_KEY, JSON.stringify([]));
+        renderEntranceHistoryList();
+        closeHistoryAdminModal();
+        showToast('お取引履歴をリセットしました');
+      } catch (e) {
+        showToast('リセットに失敗しました');
+      }
+    }
+
+    window.resetSingleMonitorSlot = resetSingleMonitorSlot;
+    window.openHistoryAdminModal = openHistoryAdminModal;
+    window.closeHistoryAdminModal = closeHistoryAdminModal;
+    window.confirmResetHistoryByAdmin = confirmResetHistoryByAdmin;
+  </script>
+</body>
+</html>
